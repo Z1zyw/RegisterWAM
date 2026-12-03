@@ -1,3 +1,4 @@
+import copy
 import json
 import logging
 import os
@@ -184,6 +185,11 @@ def _run_one_task(
     worker_output_dir: Path,
     worker_gpu_id: int,
 ) -> dict:
+    # Each task needs its own suite/id for episode limits and output filenames.
+    cfg = copy.deepcopy(cfg)
+    cfg.EVALUATION.task_suite_name = suite_name
+    cfg.EVALUATION.task_id = task_id
+
     benchmark_dict = benchmark.get_benchmark_dict()
     task_suite = benchmark_dict[suite_name]()
     task = task_suite.get_task(task_id)

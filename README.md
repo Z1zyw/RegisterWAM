@@ -6,8 +6,7 @@ Training and evaluation on LIBERO-plus.
 
 ## News
 
-- **Coming soon:** Paper release.
-- **Coming soon:** Public release of code and model checkpoints for LIBERO-plus.
+- **Paper release:** [arXiv:2610.17638](https://arxiv.org/abs/2610.17638).
 
 ## Installation
 
@@ -86,3 +85,7 @@ for example `num_epochs=8`.
 
 This implementation builds on FastWAM, Wan2.2, and LIBERO-plus. See
 [LICENSE](LICENSE) for the repository license.
+
+## Citation
+
+If you find RegisterWAM useful in your research or applications, please consider giving us a star 🌟.

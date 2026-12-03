@@ -556,7 +556,7 @@ class RegisterWAM(torch.nn.Module):
         raise ValueError(f"Unexpected time-modulation shape {tuple(t_mod.shape)} for sequence={sequence_length}.")
 
     def _insert_registers(self, video_pre: dict[str, Any]) -> tuple[dict[str, Any], int]:
-        """Insert registers after the first latent observation frame."""
+        """Insert registers, splitting time conditioning between obs and future."""
         tokens = video_pre["tokens"]
         batch_size, video_length, _ = tokens.shape
         tokens_per_frame = int(video_pre["meta"]["tokens_per_frame"])
@@ -575,7 +575,18 @@ class RegisterWAM(torch.nn.Module):
             (video_pre["freqs"][:obs_length], register_freqs, video_pre["freqs"][obs_length:]), dim=0
         )
         expanded_t_mod = self._expand_t_mod(video_pre["t_mod"], video_length)
-        register_t_mod = expanded_t_mod[:, :1].expand(-1, self.register_num_tokens, -1, -1).contiguous()
+        obs_register_count = self.register_num_tokens // 2
+        # Without future tokens (observation-only inference), retain obs conditioning.
+        future_start = obs_length if obs_length < video_length else 0
+        register_t_mod = torch.cat(
+            (
+                expanded_t_mod[:, :1].expand(-1, obs_register_count, -1, -1),
+                expanded_t_mod[:, future_start:future_start + 1].expand(
+                    -1, self.register_num_tokens - obs_register_count, -1, -1
+                ),
+            ),
+            dim=1,
+        )
         augmented["t_mod"] = torch.cat(
             (expanded_t_mod[:, :obs_length], register_t_mod, expanded_t_mod[:, obs_length:]), dim=1
         )
